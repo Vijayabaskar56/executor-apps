@@ -11,3 +11,5 @@ fixes.
 | [Agent Feedback](agent-feedback/README.md) | `@baskar.dev/agent-feedback` | Coding agents report what slows them down, grouped into issues you triage and hand back to agents to fix |
 
 Each app's README lists its tools, examples and setup.
+
+MIT licensed; see [LICENSE](LICENSE).

@@ -2,6 +2,7 @@
   "name": "@baskar.dev/life-os",
   "version": "1.0.0",
   "description": "A personal dashboard for your week, month and year: goals and steps from TickTick or Todoist, habits with streaks, and health from Health Connect or Apple Health, in one page you can act from.",
+  "license": "MIT",
   "type": "module",
   "executor": {
     "title": "Personal OS"
