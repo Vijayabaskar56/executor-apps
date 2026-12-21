@@ -1,0 +1,18 @@
+{
+  "name": "@baskar.dev/brain",
+  "version": "1.0.0",
+  "description": "One shared memory for all your agents: decisions, preferences, lessons, people and projects, saved with their source and kept up to date with history.",
+  "type": "module",
+  "executor": {
+    "title": "Brain"
+  },
+  "dependencies": {
+    "apps": "0.0.1-beta.153"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  }
+}

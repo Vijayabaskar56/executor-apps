@@ -1,0 +1,66 @@
+{
+  "today": "2026-12-11",
+  "week": {
+    "runs": 1,
+    "runKm": 8.12,
+    "strengthSessions": 1,
+    "workouts": 3,
+    "stepsAvg": 7657,
+    "sleepAvg": 7.6
+  },
+  "month": {
+    "runs": 4,
+    "runKm": 35.51,
+    "strengthSessions": 2,
+    "workouts": 8,
+    "stepsAvg": 10567,
+    "sleepAvg": 7.4
+  },
+  "stepsByDay": [
+    {
+      "day": "2026-12-07",
+      "steps": 6726
+    },
+    {
+      "day": "2026-12-08",
+      "steps": 14374
+    },
+    {
+      "day": "2026-12-09",
+      "steps": 6725
+    },
+    {
+      "day": "2026-12-10",
+      "steps": 7879
+    },
+    {
+      "day": "2026-12-11",
+      "steps": 2582
+    }
+  ],
+  "sleepByDay": [
+    {
+      "day": "2026-12-07",
+      "hours": 7
+    },
+    {
+      "day": "2026-12-08",
+      "hours": 7.3
+    },
+    {
+      "day": "2026-12-09",
+      "hours": 7.6
+    },
+    {
+      "day": "2026-12-10",
+      "hours": 8
+    },
+    {
+      "day": "2026-12-11",
+      "hours": 8
+    }
+  ],
+  "weightKg": 75.3,
+  "weightDay": "2026-12-05",
+  "lastSent": "2026-12-11T06:42:00Z"
+}

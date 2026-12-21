@@ -1,0 +1,17 @@
+{
+  "ready": false,
+  "linked": {
+    "ticktick": true,
+    "todoist": true
+  },
+  "lists": {},
+  "habitsFrom": "app",
+  "phones": {
+    "healthConnect": {
+      "linked": false
+    },
+    "appleHealth": {
+      "linked": false
+    }
+  }
+}

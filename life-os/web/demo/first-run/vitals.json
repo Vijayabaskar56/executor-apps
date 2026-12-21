@@ -1,0 +1,17 @@
+{
+  "today": "2026-12-11",
+  "week": {
+    "runs": 0,
+    "runKm": 0,
+    "strengthSessions": 0,
+    "workouts": 0
+  },
+  "month": {
+    "runs": 0,
+    "runKm": 0,
+    "strengthSessions": 0,
+    "workouts": 0
+  },
+  "stepsByDay": [],
+  "sleepByDay": []
+}

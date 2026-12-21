@@ -1,0 +1,24 @@
+{
+  "ready": true,
+  "timezone": "Europe/Berlin",
+  "linked": {
+    "ticktick": false,
+    "todoist": true
+  },
+  "taskApp": "todoist",
+  "lists": {
+    "goals": {
+      "id": "goals",
+      "name": "Goals"
+    }
+  },
+  "habitsFrom": "app",
+  "phones": {
+    "healthConnect": {
+      "linked": false
+    },
+    "appleHealth": {
+      "linked": false
+    }
+  }
+}

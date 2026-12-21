@@ -1,0 +1,59 @@
+{
+  "today": "2026-12-11",
+  "weekStart": "2026-12-07",
+  "weekEnd": "2026-12-13",
+  "month": "December",
+  "taskApp": "todoist",
+  "weekSteps": [],
+  "weekTasks": [],
+  "monthSteps": [],
+  "monthTasks": [],
+  "habitsFrom": "app",
+  "habits": [],
+  "goals": [
+    {
+      "id": "g-half",
+      "listId": "goals",
+      "title": "Run a half marathon",
+      "due": "2027-04-25",
+      "daysLeft": 135,
+      "stepsDone": 0,
+      "stepsTotal": 0,
+      "steps": [],
+      "status": "on track"
+    },
+    {
+      "id": "g-books",
+      "listId": "goals",
+      "title": "Read 24 books",
+      "due": "2026-12-31",
+      "daysLeft": 20,
+      "stepsDone": 0,
+      "stepsTotal": 0,
+      "steps": [],
+      "status": "on track"
+    },
+    {
+      "id": "g-ship",
+      "listId": "goals",
+      "title": "Ship a side project",
+      "due": "2027-03-31",
+      "daysLeft": 110,
+      "stepsDone": 0,
+      "stepsTotal": 0,
+      "steps": [],
+      "status": "on track"
+    },
+    {
+      "id": "g-spanish",
+      "listId": "goals",
+      "title": "Hold a conversation in Spanish",
+      "due": "2027-06-30",
+      "daysLeft": 201,
+      "stepsDone": 0,
+      "stepsTotal": 0,
+      "steps": [],
+      "status": "on track"
+    }
+  ]
+}

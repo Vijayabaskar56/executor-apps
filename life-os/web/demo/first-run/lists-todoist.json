@@ -1,0 +1,30 @@
+[
+  {
+    "id": "inbox",
+    "name": "Inbox"
+  },
+  {
+    "id": "goals",
+    "name": "Goals"
+  },
+  {
+    "id": "month",
+    "name": "This month"
+  },
+  {
+    "id": "week",
+    "name": "This week"
+  },
+  {
+    "id": "work",
+    "name": "Work"
+  },
+  {
+    "id": "home",
+    "name": "Home"
+  },
+  {
+    "id": "groceries",
+    "name": "Groceries"
+  }
+]

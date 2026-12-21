@@ -1,0 +1,18 @@
+{
+  "name": "@baskar.dev/agent-feedback",
+  "version": "1.0.0",
+  "description": "Let your coding agents report what slows them down: broken tools, wrong docs, missing setup and the workarounds they used, grouped into issues you can triage and hand back to agents to fix.",
+  "type": "module",
+  "executor": {
+    "title": "Agent Feedback"
+  },
+  "dependencies": {
+    "apps": "0.0.1-beta.155"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  }
+}

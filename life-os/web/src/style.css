@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+/* The toggle in the sidebar stamps data-theme on <html>, so dark styles follow that, not the OS. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --page: #f6f6f4;
+  --surface: #ffffff;
+  --inset: #f1f1ee;
+  --hover: #ecece8;
+  --line: #e7e6e2;
+  --line-strong: #d6d5d0;
+  --ink: #191919;
+  --ink-2: #5d5c58;
+  --ink-3: #8a8984;
+  --primary: #191919;
+  --on-primary: #ffffff;
+  --focus: #257de0;
+
+  /* Chart series, in the one order that passes the colour-blind checks: blue, then orange, then aqua. */
+  --series-blue: #257de0;
+  --series-orange: #f47230;
+  --series-aqua: #00b894;
+  --series-muted: #c2c1bc;
+  --heat-0: #ecebe7;
+  --heat-1: #9dc8f7;
+  --heat-2: #257de0;
+
+  /* Status colours are reserved for on track / at risk / behind and never used for a series. */
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #101010;
+  --surface: #191919;
+  --inset: #212121;
+  --hover: #262626;
+  --line: #2a2a2a;
+  --line-strong: #3a3a3a;
+  --ink: #efefef;
+  --ink-2: #a3a3a0;
+  --ink-3: #777673;
+  --primary: #efefef;
+  --on-primary: #141414;
+  --focus: #338ced;
+
+  --series-blue: #338ced;
+  --series-orange: #e76624;
+  --series-aqua: #00a888;
+  --series-muted: #4a4a4a;
+  --heat-0: #262626;
+  --heat-1: #1757ac;
+  --heat-2: #338ced;
+
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* Until the script stamps data-theme, follow the system, so a dark-mode visit never opens on a
+   white flash. The values repeat the block above; change both together. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --page: #101010;
+    --surface: #191919;
+    --inset: #212121;
+    --hover: #262626;
+    --line: #2a2a2a;
+    --line-strong: #3a3a3a;
+    --ink: #efefef;
+    --ink-2: #a3a3a0;
+    --ink-3: #777673;
+    --primary: #efefef;
+    --on-primary: #141414;
+    --focus: #338ced;
+
+    --series-blue: #338ced;
+    --series-orange: #e76624;
+    --series-aqua: #00a888;
+    --series-muted: #4a4a4a;
+    --heat-0: #262626;
+    --heat-1: #1757ac;
+    --heat-2: #338ced;
+
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-focus: var(--focus);
+  --color-series-blue: var(--series-blue);
+  --color-series-orange: var(--series-orange);
+  --color-series-aqua: var(--series-aqua);
+  --color-series-muted: var(--series-muted);
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --shadow-pop: var(--shadow-pop);
+  /* A panel is 16px round with 16px padding; controls inside it step down so corners stay concentric. */
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --radius-chip: 6px;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--focus) 25%, transparent);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recharts draws its own focus ring on click; the tooltip already shows what is selected. */
+.recharts-wrapper :focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}

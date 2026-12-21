@@ -1,0 +1,22 @@
+[
+  {
+    "id": "tt-inbox",
+    "name": "Inbox"
+  },
+  {
+    "id": "tt-goals",
+    "name": "Goals"
+  },
+  {
+    "id": "tt-month",
+    "name": "Monthly"
+  },
+  {
+    "id": "tt-week",
+    "name": "Weekly"
+  },
+  {
+    "id": "tt-reading",
+    "name": "Reading list"
+  }
+]
