@@ -160,7 +160,7 @@ export const remember = mutation(
       }).optional(),
       entityType: string({ description: `If creating the entity: ${ENTITY_TYPES.join(", ")}` }).default("concept"),
       scope: string({
-        description: "Where the claim applies, e.g. global, lane:coder, lane:marketing, project:recollect. Defaults to project:<project> or global.",
+        description: "Where the claim applies, e.g. global, lane:coder, lane:marketing, project:my-app. Defaults to project:<project> or global.",
       }).optional(),
       project: string({ description: "Project slug this concerns, if any." }).optional(),
       agent: string({ description: "Which agent saved this, e.g. claude-code, codex, opencode." }).optional(),
@@ -474,7 +474,7 @@ export const search = query(
       query: string({ description: "Words, names or identifiers to look for." }),
       type: string({ description: "Optional: claim, entity, episode or task." }).optional(),
       kind: string({ description: `Optional claim kind: ${CLAIM_KINDS.join(", ")}.` }).optional(),
-      scope: string({ description: "Optional scope, e.g. global, lane:coder, project:recollect. Global claims always match." }).optional(),
+      scope: string({ description: "Optional scope, e.g. global, lane:coder, project:my-app. Global claims always match." }).optional(),
       entity: string({ description: "Optional entity name, slug or id to restrict claims (and entity hits)." }).optional(),
       project: string({ description: "Optional project slug." }).optional(),
       status: string({ description: "Optional status filter." }).optional(),
