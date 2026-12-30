@@ -639,11 +639,34 @@ export function entityContext(
   };
 }
 
+const PATH_NOISE = new Set(["", ".", "~", "home", "users", "work", "src", "repos", "worktrees", ".claude", ".t3", "scratch", "tmp"]);
+
+/** Resolve a project name, slug, alias or working-directory path to an entity, deepest path segment first. */
+export function findProject(sql: SqlReader, ref: string): EntityRow | null {
+  const key = ref.trim();
+  if (!key) return null;
+  const direct = findEntity(sql, key);
+  if (direct) return direct;
+  const segments = key.split(/[\\/]+/).filter((s) => !PATH_NOISE.has(s.toLowerCase()));
+  for (const segment of segments.reverse()) {
+    const hit = findEntity(sql, segment) ?? findEntity(sql, slugify(segment));
+    if (hit && hit.type !== "person") return hit;
+  }
+  return null;
+}
+
+/** Whole-word, case-insensitive match of a lowercase term in lowercase text. */
+function mentions(lower: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(lower);
+}
+
 export function briefData(
   sql: SqlReader,
-  opts: { lane?: string; maxChars: number },
+  opts: { lane?: string; project?: string; maxChars: number },
 ): {
   lane?: string;
+  project?: ReturnType<typeof entityOut>;
   preferences: ReturnType<typeof claimOut>[];
   projects: ReturnType<typeof entityOut>[];
   decisions: ReturnType<typeof claimOut>[];
@@ -652,71 +675,139 @@ export function briefData(
   text: string;
 } {
   const lane = opts.lane?.trim() || undefined;
+  const projectRef = opts.project?.trim() || undefined;
+  const project = projectRef ? findProject(sql, projectRef) : null;
+  const entities = entityRefMap(sql);
+
+  // The project plus its repos (or a repo plus its project), so a repo brief also sees its product's claims.
+  // Project-to-project links are left out: related products do not share rules.
+  const scoped: EntityRow[] = [];
+  if (project) {
+    scoped.push(project);
+    const linked = sql
+      .exec<EntityRow>(
+        `SELECT ${ENTITY_COLUMNS} FROM entities
+         WHERE type = ? AND id IN (
+           SELECT to_entity FROM links WHERE from_entity = ?
+           UNION SELECT from_entity FROM links WHERE to_entity = ?)`,
+        project.type === "repo" ? "project" : "repo",
+        project.id,
+        project.id,
+      )
+      .toArray();
+    scoped.push(...linked);
+  }
+  const ids = scoped.map((e) => e.id);
+  const projectScopes = [
+    ...new Set(scoped.flatMap((e) => [e.slug, ...parseList(e.aliases).map(slugify)]).map((s) => `project:${s}`)),
+  ];
+  const names = scoped.flatMap((e) => [e.slug, e.name.toLowerCase(), ...parseList(e.aliases).map((a) => a.toLowerCase())]);
+  const marksOf = (n: number) => Array.from({ length: n }, () => "?").join(", ");
+  // Claims about this project: tied to one of its entities, or saved under its project scope.
+  const aboutProject = project
+    ? `(entity_id IN (${marksOf(ids.length)}) OR scope IN (${marksOf(projectScopes.length)}))`
+    : "1 = 1";
+  const aboutArgs = project ? [...ids, ...projectScopes] : [];
+
+  // Many global preferences carry no entity but name the product they are about; match on those names.
+  // Concept names are often plain words, so only their aliases count.
+  const termsOf = (e: EntityRow) =>
+    [...(e.type === "concept" ? [] : [e.name]), ...parseList(e.aliases)]
+      .map((t) => t.trim().toLowerCase())
+      .filter((t) => t.length >= 4);
+  const mine = scoped.flatMap(termsOf);
+  const otherEntities = project
+    ? sql
+        .exec<EntityRow>(`SELECT ${ENTITY_COLUMNS} FROM entities WHERE type IN ('project', 'repo', 'org', 'concept')`)
+        .toArray()
+        .filter((e) => !ids.includes(e.id))
+    : [];
+  const others = otherEntities.flatMap(termsOf).filter((t) => !mine.includes(t));
+  const otherProjectIds = new Set(otherEntities.filter((e) => e.type !== "concept").map((e) => e.id));
+  // Keep a shared preference when it is this project's, names this project, or neither belongs to nor
+  // names another project or topic (Slack tone, machine limits). Drops other products' UI notes.
+  const fits = (p: ClaimRow) => {
+    if (!project || ids.includes(p.entity_id ?? "")) return true;
+    const lower = p.text.toLowerCase();
+    if (mine.some((t) => mentions(lower, t))) return true;
+    return !otherProjectIds.has(p.entity_id ?? "") && !others.some((t) => mentions(lower, t));
+  };
   const scopes = lane ? ["global", `lane:${slugify(lane)}`] : ["global"];
-  const marks = scopes.map(() => "?").join(", ");
   const preferences = sql
     .exec<ClaimRow>(
       `SELECT ${CLAIM_COLUMNS} FROM claims
-       WHERE status = 'active' AND kind = 'preference' AND scope IN (${marks})
-       ORDER BY importance DESC, updated_at DESC LIMIT 30`,
+       WHERE status = 'active' AND kind = 'preference'
+         AND (scope IN (${marksOf(scopes.length)})${project ? ` OR ${aboutProject}` : ""})
+       ORDER BY importance DESC, updated_at DESC LIMIT ${project ? 200 : 30}`,
       ...scopes,
+      ...aboutArgs,
     )
-    .toArray();
-  const projects = sql
-    .exec<EntityRow>(
-      `SELECT ${ENTITY_COLUMNS} FROM entities
-       WHERE type = 'project' AND status = 'active'
-       ORDER BY updated_at DESC LIMIT 12`,
-    )
-    .toArray();
+    .toArray()
+    .filter(fits)
+    .slice(0, 30);
+  const projects = project
+    ? scoped
+    : sql
+        .exec<EntityRow>(
+          `SELECT ${ENTITY_COLUMNS} FROM entities
+           WHERE type = 'project' AND status = 'active'
+           ORDER BY updated_at DESC LIMIT 12`,
+        )
+        .toArray();
   const decisions = sql
     .exec<ClaimRow>(
       `SELECT ${CLAIM_COLUMNS} FROM claims
-       WHERE status = 'active' AND kind = 'decision' AND created_at >= ?
+       WHERE status = 'active' AND kind = 'decision' AND ${project ? aboutProject : "created_at >= ?"}
        ORDER BY importance DESC, updated_at DESC LIMIT 15`,
-      Date.now() - 60 * 86_400_000,
+      ...(project ? aboutArgs : [Date.now() - 60 * 86_400_000]),
     )
     .toArray();
   const lessons = sql
     .exec<ClaimRow>(
       `SELECT ${CLAIM_COLUMNS} FROM claims
-       WHERE status = 'active' AND kind = 'lesson'
-       ORDER BY updated_at DESC LIMIT 8`,
+       WHERE status = 'active' AND kind = 'lesson' AND ${aboutProject}
+       ORDER BY updated_at DESC LIMIT ${project ? 20 : 8}`,
+      ...aboutArgs,
     )
     .toArray();
   const tasks = sql
     .exec<TaskRow>(
       `SELECT ${TASK_COLUMNS} FROM tasks
        WHERE status IN ('open', 'doing', 'waiting')
+         ${project ? `AND (project IS NULL OR lower(project) IN (${marksOf(names.length)}))` : ""}
        ORDER BY due_at IS NULL, due_at, created_at LIMIT 15`,
+      ...(project ? names : []),
     )
     .toArray();
-  const entities = entityRefMap(sql);
 
   const lines: string[] = [];
-  lines.push(`# Shared brain brief — ${new Date().toISOString().slice(0, 10)}${lane ? ` (lane: ${lane})` : ""}`);
+  const label = [lane ? `lane: ${lane}` : "", project ? `project: ${project.name}` : ""].filter(Boolean).join(", ");
+  lines.push(`# Shared brain brief — ${new Date().toISOString().slice(0, 10)}${label ? ` (${label})` : ""}`);
+  if (projectRef && !project) {
+    lines.push("", `No Brain entity matches "${projectRef}", so this is the global brief.`);
+  }
   if (preferences.length) {
     lines.push("", "## Preferences and rules");
     for (const p of preferences) lines.push(`- ${p.text}`);
   }
   if (projects.length) {
-    lines.push("", "## Active projects");
+    lines.push("", project ? "## Project" : "## Active projects");
     for (const p of projects) lines.push(`- ${p.name} (${p.slug})${p.summary ? `: ${p.summary}` : ""}`);
   }
   if (tasks.length) {
     lines.push("", "## Open loops");
     for (const t of tasks) {
       const due = t.due_at ? ` (due ${iso(t.due_at)?.slice(0, 10)})` : "";
-      const project = t.project ? ` [${t.project}]` : "";
-      lines.push(`- [${t.status}] ${t.title}${project}${due}`);
+      const taskProject = t.project ? ` [${t.project}]` : "";
+      lines.push(`- [${t.status}] ${t.title}${taskProject}${due}`);
     }
   }
   if (decisions.length) {
-    lines.push("", "## Recent decisions");
+    lines.push("", project ? "## Decisions" : "## Recent decisions");
     for (const d of decisions) {
       const entity = d.entity_id ? entities.get(d.entity_id)?.name : null;
       const date = iso(d.created_at)?.slice(0, 10);
-      lines.push(`- ${date} — ${d.text}${entity ? ` (${entity})` : ""}`);
+      lines.push(`- ${date} — ${d.text}${entity && !project ? ` (${entity})` : ""}`);
     }
   }
   if (lessons.length) {
@@ -725,6 +816,7 @@ export function briefData(
   }
   return {
     ...(lane ? { lane } : {}),
+    ...(project ? { project: entityOut(project) } : {}),
     preferences: preferences.map((p) => claimOut(p, null)),
     projects: projects.map(entityOut),
     decisions: decisions.map((d) => claimOut(d, d.entity_id ? (entities.get(d.entity_id) ?? null) : null)),

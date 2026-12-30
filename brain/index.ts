@@ -522,8 +522,9 @@ export const context = query(
 export const brief = query(
   {
     description:
-      "Compact session-start brief: shared preferences and rules, active projects, open loops, recent decisions and lessons. Call at the start of a task or when you need standing guidance. Pass lane to include lane-specific preferences.",
+      "Compact session-start brief: shared preferences and rules, open loops, decisions and lessons. Pass project (a name, slug, alias or the working directory) to get that project's decisions, lessons and preferences instead of the global recent list; unrelated pinned preferences are left out. Pass lane to include lane-specific preferences. Read the text field.",
     input: object({
+      project: string({ description: "Project name, slug, alias or working-directory path, e.g. ~/code/my-app. Scopes the brief to it and its linked repos." }).optional(),
       lane: string({ description: "Optional lane, e.g. coder, marketing, content. Includes lane:<lane> preferences." }).optional(),
       maxChars: number({ description: "Maximum characters. Default 5000." }).default(5000),
     }),
@@ -532,6 +533,7 @@ export const brief = query(
   async (ctx: QCtx, input) =>
     briefData(ctx.sql, {
       lane: input.lane?.trim() || undefined,
+      project: input.project?.trim() || undefined,
       maxChars: Math.min(Math.max(Math.trunc(input.maxChars), 500), 20000),
     }),
 );
@@ -969,7 +971,7 @@ export default defineApp(requirements, {
       description:
         "Evidence-backed shared memory for every agent: decisions, preferences, lessons, facts, commitments, entity pages, links and open loops in one SQLite + FTS5 store.",
       instructions:
-        "Before work that changes files, state or plans, call `brief`. Before answering about a person, project, org or tool, call `context` for it. Use `search` across everything. Before the final reply, call `remember` once per durable decision, preference, lesson, commitment or fact this task produced, as one self-contained claim with names and dates. Skip `brief` and `remember` for one-line questions, read-only lookups and delegated subagents; still call `context` before answering about an entity. To change a saved claim, use `correct` (supersede) instead of adding a contradiction. Never store secrets, tokens, passwords, OTPs, raw private chat, or anyone's health, pay or private life.",
+        "Before work that changes files, state or plans, call `brief` with `project` set to the working directory. Before answering about a person, project, org or tool, call `context` for it. Use `search` across everything. Before the final reply, call `remember` once per durable decision, preference, lesson, commitment or fact this task produced, as one self-contained claim with names and dates. Skip `brief` and `remember` for one-line questions, read-only lookups and delegated subagents; still call `context` before answering about an entity. To change a saved claim, use `correct` (supersede) instead of adding a contradiction. Never store secrets, tokens, passwords, OTPs, raw private chat, or anyone's health, pay or private life.",
     },
   ),
 });

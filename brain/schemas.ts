@@ -147,6 +147,7 @@ export type Context = Infer<typeof ContextOutput>;
 
 export const BriefOutput = object({
   lane: string().optional(),
+  project: EntitySchema.optional(),
   preferences: array(ClaimSchema),
   projects: array(EntitySchema),
   decisions: array(ClaimSchema),

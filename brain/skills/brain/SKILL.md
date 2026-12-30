@@ -15,15 +15,15 @@ Its model is **episodes -> claims -> entities**:
 
 ## When to read
 
-- Before work that changes files, state or plans, call `brief` with the lane when you are acting in one (for example `coder`, `marketing`, `content`). It returns the compact shared preferences, active projects, open loops, recent decisions and lessons. Treat preferences as standing instructions unless the user overrides them in this conversation.
+- Before work that changes files, state or plans, call `brief` with `project` set to the working directory (or the project's name), plus the lane when you are acting in one (for example `coder`, `marketing`, `content`). It returns the shared preferences, open loops, and that project's decisions and lessons. Read only its `text` field. Treat preferences as standing instructions unless the user overrides them in this conversation.
 - Before answering about a person, project, org, tool or repo, call `context` for that entity. Do not rely on memory of previous sessions. If the answer matters or the user will rely on it, search with `search` for names, IDs or topics.
-- Skip `brief` for one-line questions, read-only lookups and delegated subagents. Still call `context` before answering about an entity.
+- Skip `brief` for one-line questions, read-only lookups and delegated subagents, including any thread another agent launched. Do not debate it: if a task came from another agent, skip it. Still call `context` before answering about an entity.
 
 ## When to save
 
 Before your final reply, call `remember` once per durable decision, preference, lesson or commitment this task produced. Ask: "If another agent picked this up tomorrow with no transcript, what would it need to know?"
 
-Skip `remember` for one-line questions, read-only lookups and delegated subagents; the delegating agent reads and saves.
+Skip `remember` for one-line questions, read-only lookups and delegated subagents; the delegating agent reads and saves. Most tasks produce nothing worth saving; zero calls is a normal outcome.
 
 Save:
 
@@ -43,6 +43,8 @@ Do **not** save:
 - anyone's health, pay or private life
 - transient state that is already in a repo, task tracker or code
 - what the code itself says; save why and decisions instead
+- what a commit message, PR, AGENTS.md or code comment already records, such as a fixed bug or a PR's behaviour
+- facts that only matter to the current task
 
 For long-form background, timelines and docs, use `upsertEntity` with `summary` and `body`, or `note` to append to an entity page. Use `link` for typed relationships between existing entities (`works-on`, `owns`, `part-of`, `uses`, `depends-on`). Calling `link` again with the same from, relation and to returns the existing link.
 
@@ -65,7 +67,7 @@ The user's words in this conversation and the repo's `AGENTS.md` win over a Brai
 
 ## Hard rules
 
-- Call `brief` before work that changes files, state or plans; skip it for one-line questions, read-only lookups and delegated subagents.
+- Call `brief` with `project` before work that changes files, state or plans; skip it for one-line questions, read-only lookups and delegated subagents.
 - Call `context` before answering about a person, project, org or tool, even in a delegated subagent.
 - Call `remember` before the final reply for each durable decision, preference, lesson or commitment; skip it for one-line questions, read-only lookups and delegated subagents.
 - Never save secrets, credentials, raw private chat, or anyone's health, pay or private life.
@@ -74,7 +76,7 @@ The user's words in this conversation and the repo's `AGENTS.md` win over a Brai
 
 ## Tools
 
-- `brief` - session-start rules, projects, open loops, recent decisions and lessons
+- `brief` - session-start rules, open loops, and the project's decisions and lessons (pass `project`)
 - `context` - full context pack for one entity
 - `search` - keyword search across claims, entities, episodes and tasks
 - `remember` - save an evidence episode plus claims

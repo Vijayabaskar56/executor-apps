@@ -23,7 +23,7 @@ themselves.
 
 | Tool | What it does |
 | --- | --- |
-| `brief` | Start-of-task summary: standing preferences, active projects, open loops, recent decisions and lessons |
+| `brief` | Start-of-task summary: standing preferences, open loops, decisions and lessons. Pass `project` (a name or working directory) to scope it to that project and its linked repos |
 | `context` | Everything known about one person, project, org, repo or tool |
 | `search` | Full-text search across notes, pages, sources and tasks, with filters |
 | `remember` | Save one decision, preference, lesson, commitment or fact with its source |
@@ -56,6 +56,7 @@ memory with.
 
 Add a line like this to your agents' shared instructions so they use it without being asked:
 
-> Before work that changes files, state or plans, call `brain.brief`. Before answering about a
+> Before work that changes files, state or plans, call `brain.brief` with `project` set to the
+> working directory. Before answering about a
 > person, project, org or tool, call `brain.context`. Before your final reply, call
 > `brain.remember` once per durable decision, preference, lesson or commitment.
